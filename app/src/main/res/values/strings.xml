@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bouclier</string>
+
+    <!-- Accueil -->
+    <string name="toggle_on">Actif</string>
+    <string name="toggle_off">Activer</string>
+    <string name="status_on">Filtre actif</string>
+    <string name="status_off">Filtre désactivé</string>
+    <string name="stats_fmt">%1$s requêtes analysées | %2$s bloquées (%3$d %%)</string>
+    <string name="stats_none">Appuie sur le bouton pour activer le filtre.</string>
+    <string name="stats_waiting">En attente des premières requêtes…</string>
+    <string name="lists_fmt">Listes : %1$s domaines | mises à jour le %2$s</string>
+    <string name="lists_base_only">Liste de base seule : %1$s domaines (listes complètes non téléchargées)</string>
+    <string name="main_hint">Une clé apparaît dans la barre d’état quand le filtre tourne. Aucun serveur VPN : les requêtes sont filtrées sur le téléphone, le reste du trafic ne passe pas par Bouclier.</string>
+    <string name="btn_log">Journal des requêtes</string>
+    <string name="btn_block">Mes domaines bloqués</string>
+    <string name="btn_allow">Mes exceptions (domaines autorisés)</string>
+    <string name="btn_lists">Listes de blocage et serveur DNS</string>
+    <string name="btn_help">Aide et réglages Android</string>
+    <string name="vpn_refused">Autorisation VPN refusée : le filtre ne peut pas démarrer.</string>
+    <string name="vpn_unavailable">VPN indisponible sur cet appareil (profil géré ou VPN imposé).</string>
+    <string name="settings_unavailable">Réglage introuvable sur cet appareil.</string>
+
+    <!-- Premier lancement -->
+    <string name="welcome_title">Bienvenue dans Bouclier</string>
+    <string name="welcome_text">Bouclier bloque pubs, traqueurs et domaines malveillants pour toutes les applis, grâce à un VPN local : aucune donnée ne part vers un serveur VPN.\n\nTélécharger maintenant la liste HaGeZi Light (≈ 2 Mo) ? Sans elle, seule une liste de base d’environ 65 domaines est active.</string>
+    <string name="welcome_download">Télécharger</string>
+    <string name="later">Plus tard</string>
+
+    <!-- Mise à jour des listes -->
+    <string name="update_started">Téléchargement des listes…</string>
+    <string name="update_busy">Mise à jour déjà en cours.</string>
+    <string name="update_ok">%1$s domaines chargés depuis %2$d liste(s) | %3$s</string>
+    <string name="update_cache">\n%1$d liste(s) hors ligne : version précédente utilisée.</string>
+    <string name="update_partial">\n%1$d liste(s) indisponible(s) :</string>
+    <string name="update_none">Aucune liste n’a pu être téléchargée.</string>
+    <string name="update_failed">Échec de la mise à jour : %1$s</string>
+
+    <!-- Journal -->
+    <string name="log_title">Journal des requêtes</string>
+    <string name="log_only_blocked">Bloquées seulement</string>
+    <string name="log_clear">Effacer</string>
+    <string name="log_hint">300 dernières requêtes, en mémoire seulement. Appuie sur un domaine pour l’autoriser ou le bloquer.</string>
+    <string name="log_empty">Aucune requête pour l’instant. Active le filtre puis utilise tes applis.</string>
+    <string name="log_blocked">Bloqué | %1$s</string>
+    <string name="log_allowed">Autorisé | %1$s</string>
+    <string name="action_allow">Autoriser %1$s</string>
+    <string name="action_allow_parent">Autoriser tout %1$s</string>
+    <string name="action_block">Bloquer %1$s</string>
+    <string name="action_block_parent">Bloquer tout %1$s</string>
+    <string name="action_copy">Copier le nom</string>
+    <string name="toast_allowed">Autorisé : %1$s</string>
+    <string name="toast_blocked">Bloqué : %1$s</string>
+    <string name="toast_copied">Copié</string>
+
+    <!-- Règles perso -->
+    <string name="rules_block_title">Mes domaines bloqués</string>
+    <string name="rules_allow_title">Mes exceptions</string>
+    <string name="rules_block_hint">Toujours bloqués, sous-domaines compris : bloquer exemple.com bloque aussi pub.exemple.com.</string>
+    <string name="rules_allow_hint">Jamais bloqués, même présents dans une liste. À utiliser quand une appli ou un site ne fonctionne plus. La règle la plus précise l’emporte.</string>
+    <string name="rules_input_hint">exemple.com</string>
+    <string name="rules_add">Ajouter</string>
+    <string name="rules_empty">Aucun domaine pour l’instant.</string>
+    <string name="rules_remove_confirm">Retirer ce domaine de la liste ?</string>
+    <string name="remove">Retirer</string>
+    <string name="invalid_domain">Domaine invalide (ex. exemple.com)</string>
+
+    <!-- Listes et DNS -->
+    <string name="lists_title">Listes et DNS</string>
+    <string name="lists_section">Listes de blocage</string>
+    <string name="lists_hint">Plus une liste est grande, plus elle bloque, mais plus le risque de gêner un site augmente. HaGeZi Light suffit pour un usage courant.</string>
+    <string name="lists_updating">Mise à jour des listes en cours…</string>
+    <string name="lists_never">Listes jamais téléchargées : seule la liste de base est active.</string>
+    <string name="lists_dirty">Choix enregistré : appuie sur « Mettre à jour les listes » pour l’appliquer.</string>
+    <string name="custom_url_label">Liste supplémentaire (adresse https, format hosts ou domaines)</string>
+    <string name="custom_url_hint">https://…</string>
+    <string name="custom_url_invalid">L’adresse doit commencer par https://</string>
+    <string name="auto_update">Mise à jour automatique chaque semaine</string>
+    <string name="btn_update">Mettre à jour les listes</string>
+    <string name="dns_section">Serveur DNS des requêtes autorisées</string>
+    <string name="dns_hint">« Réseau » utilise le DNS de la box ou de l’opérateur : le plus compatible (Wi-Fi d’entreprise, portails d’hôtel). Quad9 bloque en plus les domaines malveillants.</string>
+    <string name="dns_system">Réseau (box ou opérateur), recommandé</string>
+    <string name="dns_cloudflare">Cloudflare (1.1.1.1)</string>
+    <string name="dns_quad9">Quad9 (9.9.9.9)</string>
+    <string name="dns_google">Google (8.8.8.8)</string>
+
+    <string name="src_base">Liste de base (intégrée)</string>
+    <string name="src_base_desc">≈ 65 régies publicitaires et traqueurs majeurs, disponible hors ligne.</string>
+    <string name="src_hz_light">HaGeZi Light</string>
+    <string name="src_hz_light_desc">≈ 85 000 domaines : pubs, traqueurs, télémétrie. Très peu de faux positifs.</string>
+    <string name="src_hz_normal">HaGeZi Normal</string>
+    <string name="src_hz_normal_desc">≈ 190 000 domaines : protection plus large, blocages gênants rares.</string>
+    <string name="src_hz_pro">HaGeZi Pro</string>
+    <string name="src_hz_pro_desc">≈ 250 000 domaines : protection forte, quelques exceptions à prévoir.</string>
+    <string name="src_sb">StevenBlack</string>
+    <string name="src_sb_desc">≈ 80 000 domaines : pubs et malwares (format hosts, sous-domaines non inclus).</string>
+    <string name="src_adaway">AdAway</string>
+    <string name="src_adaway_desc">≈ 6 500 domaines : pubs des applis mobiles (format hosts).</string>
+    <string name="src_custom">Liste supplémentaire</string>
+
+    <!-- Notification -->
+    <string name="notif_channel">Filtre actif</string>
+    <string name="notif_title">Bouclier actif</string>
+    <string name="notif_text">%1$s requêtes bloquées | appuie pour ouvrir</string>
+    <string name="notif_stop">Désactiver</string>
+
+    <!-- Aide -->
+    <string name="help_title">Aide</string>
+    <string name="open_vpn_settings">Réglages VPN</string>
+    <string name="version_fmt">Version %1$s</string>
+    <string name="help_text">Fonctionnement\nBouclier crée un VPN local qui ne reçoit que les requêtes DNS (la traduction d’un nom de site en adresse). Un domaine présent dans les listes reçoit la réponse « inexistant » : la pub ou le traqueur ne se charge pas. Les autres requêtes partent vers le serveur DNS choisi. Le reste du trafic ne passe pas par Bouclier.\n\nRéglages Android conseillés\n• DNS privé (Paramètres > Réseau et Internet) : « Automatique » ou « Désactivé ». Un nom d’hôte personnalisé contourne le filtre.\n• Démarrage automatique : Réglages VPN > Bouclier > roue dentée > « VPN permanent ». Ne pas cocher « Bloquer les connexions sans VPN ».\n• Navigateur : laisser le DNS sécurisé (Chrome) ou le DNS via HTTPS (Firefox) désactivé ou par défaut.\n\nLimites\n• Un seul VPN à la fois : en activer un autre coupe Bouclier.\n• Les pubs servies par le même domaine que le contenu (YouTube, Facebook, Instagram…) ne sont pas bloquables par DNS.\n• Une appli ou un site ne marche plus : Journal > appuie sur le domaine bloqué > Autoriser.</string>
+</resources>
