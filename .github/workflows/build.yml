@@ -1,0 +1,78 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.4'
+
+      # Ne bloque jamais le build : secret absent ou invalide = clé de débogage (avertissement)
+      - name: Keystore (optionnel)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            KS="$RUNNER_TEMP/release.jks"
+            # Tolère retours à la ligne, espaces et en-têtes "-----" (export certutil sous Windows)
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r' | grep -v -- '-----' | tr -d ' \n\t' \
+              | base64 -d > "$KS" 2>/dev/null || true
+            if [ -s "$KS" ] && keytool -list -keystore "$KS" -storepass "$KEYSTORE_PASSWORD" > "$RUNNER_TEMP/ks.txt" 2>/dev/null; then
+              echo "KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
+              if [ -z "$KEY_ALIAS" ]; then
+                echo "KEY_ALIAS_DETECTED=$(grep -m1 -i 'PrivateKeyEntry' "$RUNNER_TEMP/ks.txt" | cut -d, -f1)" >> "$GITHUB_ENV"
+              fi
+              echo "Signature release : clé du dépôt" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::Keystore ou mot de passe invalide : signature avec la clé de débogage"
+              echo "Signature release : clé de débogage (keystore invalide)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            rm -f "$RUNNER_TEMP/ks.txt"
+          else
+            echo "Signature release : clé de débogage (aucun secret KEYSTORE_BASE64)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/Bouclier-v1.0.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bouclier-apk
+          path: dist/*.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Bouclier v1.0.${{ github.run_number }}
+          files: dist/*.apk
