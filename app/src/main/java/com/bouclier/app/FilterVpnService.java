@@ -41,6 +41,13 @@ import java.util.concurrent.TimeUnit;
 public class FilterVpnService extends VpnService {
     static final String ACTION_START = "com.bouclier.app.START";
     static final String ACTION_STOP = "com.bouclier.app.STOP";
+    static final String ACTION_RESTART = "com.bouclier.app.RESTART";
+    /** Exclues du VPN en mode compatibilité Android Auto : Android Auto, services Google (liaison voiture), Maps, Waze. */
+    static final String[] AUTO_PACKAGES = {
+            "com.google.android.projection.gearhead",
+            "com.google.android.gms",
+            "com.google.android.apps.maps",
+            "com.waze" };
     /** Plage TEST-NET-1 (RFC 5737) : jamais utilisée sur un vrai réseau. */
     static final String VPN_ADDRESS = "192.0.2.1";
     static final String VPN_DNS = "192.0.2.2";
@@ -80,6 +87,13 @@ public class FilterVpnService extends VpnService {
             stopVpn();
             stopSelf();
             return START_NOT_STICKY;
+        }
+        if (ACTION_RESTART.equals(action)) { // réglage modifié : réapplication à chaud
+            if (worker == null) {
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            stopVpn();
         }
         // action null : relance par Android après arrêt du processus (seulement si le filtre était actif)
         if (action == null && !Prefs.enabled(this)) {
@@ -124,6 +138,14 @@ public class FilterVpnService extends VpnService {
             try {
                 b.addDisallowedApplication(getPackageName()); // l'appli elle-même passe hors VPN
             } catch (PackageManager.NameNotFoundException ignored) {
+            }
+            if (Prefs.autoCompat(this)) {
+                for (String pkg : AUTO_PACKAGES) {
+                    try {
+                        b.addDisallowedApplication(pkg);
+                    } catch (PackageManager.NameNotFoundException ignored) { // appli non installée
+                    }
+                }
             }
             if (Build.VERSION.SDK_INT >= 29) b.setMetered(false); // hérite du réseau réel (Wi-Fi non limité)
             tun = b.establish();

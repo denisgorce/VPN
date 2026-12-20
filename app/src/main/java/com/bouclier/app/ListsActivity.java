@@ -1,6 +1,7 @@
 package com.bouclier.app;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -64,6 +65,15 @@ public class ListsActivity extends Activity {
         progress = findViewById(R.id.progress);
         updateBtn = findViewById(R.id.btn_update);
         updateBtn.setOnClickListener(v -> runUpdate());
+
+        CheckBox compat = findViewById(R.id.auto_compat);
+        compat.setChecked(Prefs.autoCompat(this));
+        compat.setOnCheckedChangeListener((button, checked) -> {
+            Prefs.setAutoCompat(this, checked);
+            if (FilterVpnService.isRunning()) {
+                startService(new Intent(this, FilterVpnService.class).setAction(FilterVpnService.ACTION_RESTART));
+            }
+        });
 
         RadioGroup group = findViewById(R.id.dns_group);
         String current = Prefs.dns(this);

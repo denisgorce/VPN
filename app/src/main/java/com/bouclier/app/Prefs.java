@@ -49,6 +49,10 @@ final class Prefs {
 
     static void setLastStatus(Context c, String s) { sp(c).edit().putString("maj_statut", s).apply(); }
 
+    static boolean autoCompat(Context c) { return sp(c).getBoolean("compat_auto", true); }
+
+    static void setAutoCompat(Context c, boolean v) { sp(c).edit().putBoolean("compat_auto", v).apply(); }
+
     static boolean welcomeShown(Context c) { return sp(c).getBoolean("accueil_vu", false); }
 
     static void setWelcomeShown(Context c) { sp(c).edit().putBoolean("accueil_vu", true).apply(); }

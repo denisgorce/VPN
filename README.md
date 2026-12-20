@@ -52,6 +52,10 @@ Secret absent ou invalide : le build ne s'arrête pas, il signe avec la clé de 
 - **Démarrage automatique** : Réglages VPN > Bouclier > roue dentée > « VPN permanent ». Ne pas cocher « Bloquer les connexions sans VPN » (Bouclier ne fait passer que le DNS).
 - **Navigateur** : laisser le DNS sécurisé (Chrome) ou le DNS via HTTPS (Firefox) désactivé ou par défaut.
 
+## Android Auto
+
+Option « Compatibilité Android Auto » (cochée par défaut, écran Listes et DNS) : Android Auto, Google Play services (liaison avec la voiture), Maps et Waze passent hors VPN. Sans elle, la connexion à la voiture peut échouer. Changement appliqué à chaud, sans couper le filtre plus d'une seconde.
+
 ## Limites
 
 - Un seul VPN actif à la fois sur Android : en activer un autre coupe Bouclier.
