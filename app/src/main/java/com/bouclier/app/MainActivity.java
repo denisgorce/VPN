@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private TextView status;
     private TextView stats;
     private TextView listInfo;
-    private Boolean shownOn;
+    private Integer shownState;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         listInfo = findViewById(R.id.list_info);
 
         toggle.setOnClickListener(v -> {
-            if (FilterVpnService.isRunning()) stopFilter();
+            if (FilterVpnService.isRunning() || FilterVpnService.isPaused()) stopFilter();
             else startFilter();
         });
         findViewById(R.id.btn_log).setOnClickListener(v -> startActivity(new Intent(this, LogActivity.class)));
@@ -132,15 +132,16 @@ public class MainActivity extends Activity {
     }
 
     private void refresh() {
-        boolean on = FilterVpnService.isRunning();
-        if (shownOn == null || shownOn != on) {
-            shownOn = on;
+        boolean on = FilterVpnService.isRunning() || FilterVpnService.isPaused();
+        int state = FilterVpnService.isPaused() ? 2 : on ? 1 : 0;
+        if (shownState == null || shownState != state) {
+            shownState = state;
             GradientDrawable bg = new GradientDrawable();
             bg.setShape(GradientDrawable.OVAL);
             bg.setColor(getColor(on ? R.color.on : R.color.off));
             toggle.setBackground(bg);
             toggle.setText(on ? R.string.toggle_on : R.string.toggle_off);
-            status.setText(on ? R.string.status_on : R.string.status_off);
+            status.setText(state == 2 ? R.string.status_paused : on ? R.string.status_on : R.string.status_off);
         }
         long total = QueryLog.total();
         long blocked = QueryLog.blocked();

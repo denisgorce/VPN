@@ -75,6 +75,10 @@ public class ListsActivity extends Activity {
             }
         });
 
+        CheckBox pause = findViewById(R.id.auto_pause);
+        pause.setChecked(Prefs.autoPause(this));
+        pause.setOnCheckedChangeListener((button, checked) -> Prefs.setAutoPause(this, checked));
+
         RadioGroup group = findViewById(R.id.dns_group);
         String current = Prefs.dns(this);
         for (int i = 0; i < Upstream.VALUES.length; i++) {

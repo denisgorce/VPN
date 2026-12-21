@@ -53,6 +53,10 @@ final class Prefs {
 
     static void setAutoCompat(Context c, boolean v) { sp(c).edit().putBoolean("compat_auto", v).apply(); }
 
+    static boolean autoPause(Context c) { return sp(c).getBoolean("pause_auto", true); }
+
+    static void setAutoPause(Context c, boolean v) { sp(c).edit().putBoolean("pause_auto", v).apply(); }
+
     static boolean welcomeShown(Context c) { return sp(c).getBoolean("accueil_vu", false); }
 
     static void setWelcomeShown(Context c) { sp(c).edit().putBoolean("accueil_vu", true).apply(); }

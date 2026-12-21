@@ -56,6 +56,8 @@ Secret absent ou invalide : le build ne s'arrête pas, il signe avec la clé de 
 
 Option « Compatibilité Android Auto » (cochée par défaut, écran Listes et DNS) : Android Auto, Google Play services (liaison avec la voiture), Maps et Waze passent hors VPN. Sans elle, la connexion à la voiture peut échouer. Changement appliqué à chaud, sans couper le filtre plus d'une seconde.
 
+Option « Pause automatique pendant Android Auto » (cochée par défaut) : Android Auto refuse de démarrer s'il détecte un VPN. Bouclier lit l'état de connexion publié par Android Auto (fournisseur `androidx.car.app.connection`), ferme le tunnel tant que la voiture est connectée et le rouvre seul ensuite. La notification affiche « Bouclier en pause ».
+
 ## Limites
 
 - Un seul VPN actif à la fois sur Android : en activer un autre coupe Bouclier.

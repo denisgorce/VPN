@@ -6,6 +6,8 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
 import android.content.pm.ServiceInfo;
 import android.graphics.drawable.Icon;
 import android.net.VpnService;
@@ -58,6 +60,9 @@ public class FilterVpnService extends VpnService {
     private static final long UPDATE_CHECK_MS = 6 * 3600 * 1000L;
 
     private static volatile boolean running;
+    /** Filtre suspendu le temps d'une connexion Android Auto (le service reste actif et reprend seul). */
+    private static volatile boolean paused;
+    private static final Uri CAR_CONNECTION = Uri.parse("content://androidx.car.app.connection");
 
     private final Object writeLock = new Object();
     private Handler main;
@@ -71,6 +76,10 @@ public class FilterVpnService extends VpnService {
 
     static boolean isRunning() {
         return running;
+    }
+
+    static boolean isPaused() {
+        return paused;
     }
 
     @Override
@@ -171,13 +180,30 @@ public class FilterVpnService extends VpnService {
         worker.start();
         Blocklist.ensureLoaded(this);
         ListUpdater.updateIfStale(this);
+        paused = false;
         goForeground();
         main.removeCallbacks(notifRefresh);
         main.postDelayed(notifRefresh, 30000);
+        main.removeCallbacks(carPoll);
+        main.postDelayed(carPoll, 3000);
         return true;
     }
 
+    /** Arrêt complet : tunnel, surveillance Android Auto et notification. */
     private synchronized void stopVpn() {
+        paused = false;
+        if (main != null) main.removeCallbacks(carPoll);
+        stopTunnel();
+        try {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+        } catch (Exception ignored) {
+        }
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(NOTIF_ID);
+    }
+
+    /** Ferme seulement le tunnel VPN (le service et sa notification restent). */
+    private synchronized void stopTunnel() {
         running = false;
         if (main != null) main.removeCallbacks(notifRefresh);
         if (stopWrite != null) {
@@ -199,12 +225,51 @@ public class FilterVpnService extends VpnService {
         pool = null;
         if (p != null) p.shutdownNow();
         closeAll();
+    }
+
+    // ---------- Pause automatique pendant Android Auto ----------
+
+    /** État publié par Android Auto (API officielle CarConnection) : 0 = pas de voiture. */
+    static boolean carConnected(android.content.Context c) {
+        Cursor cur = null;
         try {
-            stopForeground(STOP_FOREGROUND_REMOVE);
+            cur = c.getContentResolver().query(CAR_CONNECTION, new String[] { "CarConnectionState" }, null, null, null);
+            if (cur == null || !cur.moveToFirst()) return false;
+            int i = cur.getColumnIndex("CarConnectionState");
+            return i >= 0 && cur.getInt(i) != 0;
+        } catch (Exception e) {
+            return false; // Android Auto absent
+        } finally {
+            if (cur != null) cur.close();
+        }
+    }
+
+    private final Runnable carPoll = new Runnable() {
+        @Override
+        public void run() {
+            boolean car = Prefs.autoPause(FilterVpnService.this) && carConnected(FilterVpnService.this);
+            if (car && running) {
+                stopTunnel();
+                paused = true;
+                refreshNotification();
+            } else if (!car && paused) {
+                if (!startVpn()) { // autorisation perdue entre-temps
+                    Prefs.setEnabled(FilterVpnService.this, false);
+                    stopVpn();
+                    stopSelf();
+                    return;
+                }
+            }
+            if (running || paused) main.postDelayed(this, paused ? 3000 : 5000);
+        }
+    };
+
+    private void refreshNotification() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        try {
+            if (nm != null) nm.notify(NOTIF_ID, buildNotification());
         } catch (Exception ignored) {
         }
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm != null) nm.cancel(NOTIF_ID);
     }
 
     private void closeAll() {
@@ -407,8 +472,9 @@ public class FilterVpnService extends VpnService {
                 new Intent(this, FilterVpnService.class).setAction(ACTION_STOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return b.setSmallIcon(R.drawable.ic_stat_shield)
-                .setContentTitle(getString(R.string.notif_title))
-                .setContentText(getString(R.string.notif_text, Prefs.formatCount(QueryLog.blocked())))
+                .setContentTitle(getString(paused ? R.string.notif_title_paused : R.string.notif_title))
+                .setContentText(paused ? getString(R.string.notif_text_paused)
+                        : getString(R.string.notif_text, Prefs.formatCount(QueryLog.blocked())))
                 .setContentIntent(openAppIntent())
                 .setOngoing(true)
                 .setShowWhen(false)

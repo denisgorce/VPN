@@ -92,6 +92,19 @@
             android:text="@string/auto_compat_hint"
             android:textAppearance="?android:attr/textAppearanceSmall" />
 
+        <CheckBox
+            android:id="@+id/auto_pause"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/auto_pause" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/auto_pause_hint"
+            android:textAppearance="?android:attr/textAppearanceSmall" />
+
         <TextView
             style="@style/SectionTitle"
             android:layout_width="match_parent"
